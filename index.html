@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quẻ Khai Vận – Lunar Oracle</title>
+    <style>
+        /* ================= DESIGN SYSTEM ================= */
+        :root {
+            --primary-color: #7A0C0C; /* Đỏ son */
+            --bg-color: #0F0F0F; /* Đen sâu */
+            --gold-light: #F6E27A;
+            --gold-dark: #D4AF37;
+            --text-light: #FDFBF7; /* Trắng ngà */
+            --font-serif: 'Times New Roman', serif; /* Vibe sang trọng */
+            --font-sans: Helvetica, Arial, sans-serif; /* Hiện đại dễ đọc */
+            
+            /* Gold Gradient Base */
+            --gold-gradient: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-light) 50%, var(--gold-dark) 100%);
+            --gold-text-gradient: linear-gradient(to right, var(--gold-dark), var(--gold-light), var(--gold-dark));
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            font-family: var(--font-sans);
+            overflow-x: hidden; min-height: 100vh;
+            /* SVG Pattern Mây Á Đông mờ làm nền */
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.08'%3E%3Cpath d='M50 50c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10zm10 8c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zm-20-8c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10zm10 8c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zM20 20c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10zm10 8c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zm-20-8c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10zm10 8c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* Particle bụi vàng */
+        #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .particle {
+            position: absolute; background: var(--gold-light); border-radius: 50%;
+            box-shadow: 0 0 6px var(--gold-light); animation: floatUp linear infinite; opacity: 0;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            20% { opacity: 0.7; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Typography & Utilities */
+        h1, h2, h3, .serif { font-family: var(--font-serif); }
+        .text-gold { background: var(--gold-text-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: bold;}
+        .subtitle { color: #ccc; font-size: 1.1rem; margin-bottom: 30px; text-align: center; }
+
+        /* ================= LAYOUT & SCREENS ================= */
+        .screen {
+            display: none; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; position: relative; z-index: 1; opacity: 0; transition: opacity 0.4s ease-in-out;
+        }
+        .screen.active { display: flex; opacity: 1; }
+
+        /* ================= UI COMPONENTS ================= */
+        /* Buttons */
+        .btn-group { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 350px; }
+        .btn {
+            background: var(--gold-gradient); color: var(--primary-color); border: none;
+            padding: 18px 30px; font-size: 1.1rem; font-weight: bold; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; width: 100%; text-align: center;
+            position: relative; overflow: hidden;
+        }
+        .btn::after { /* Hiệu ứng bóng loáng lướt qua nút */
+            content: ''; position: absolute; top: -50%; left: -60%; width: 20%; height: 200%;
+            background: rgba(255,255,255,0.4); transform: rotate(25deg); transition: all 0.5s;
+        }
+        .btn:hover::after { left: 120%; }
+        .btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5); }
+        .btn:active { transform: scale(0.98); }
+        
+        .btn-outline { background: transparent; color: var(--gold-light); border: 2px solid var(--gold-dark); box-shadow: none; }
+        .btn-outline:hover { background: rgba(212, 175, 55, 0.1); box-shadow: 0 5px 15px rgba(212, 175, 55, 0.2); color: var(--gold-light);}
+
+        .btn-secondary { background: #333; color: var(--gold-light); border: 1px solid var(--gold-dark); font-size: 1rem; padding: 12px 25px; }
+
+        /* 3D Card Flip */
+        .card-container { width: 280px; height: 420px; perspective: 1500px; margin: 30px auto; cursor: pointer; }
+        .card-inner {
+            width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d; position: relative;
+        }
+        .card-container.flipped .card-inner { transform: rotateY(180deg); }
+        
+        .card-face {
+            width: 100%; height: 100%; position: absolute; backface-visibility: hidden;
+            border-radius: 20px; border: 3px solid var(--gold-dark);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(212, 175, 55, 0.3) inset;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: hidden; background: #1a1a1a;
+        }
+
+        /* Mặt sau (Úp) */
+        .card-back {
+            background: var(--primary-color);
+            /* Họa tiết mặt sau */
+            background-image: radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.4) 100%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 30h2v2h-2v-2zm0-2h2v2h-2v-2zm0-2h2v2h-2v-2zm0-2h2v2h-2v-2zm0-2h2v2h-2v-2zm0-2h2v2h-2v-2zm0-2h2v2h-2v-2zm0-2h2v2h-2v-2zm0-2h2v2h-2v-2zm0-2h2v2h-2v-2z' fill='%23d4af37' fill-opacity='0.2'/%3E%3C/svg%3E");
+            display: flex; align-items: center; justify-content: center;
+        }
+        .card-back::after { content: '☯'; font-size: 6rem; color: var(--gold-light); opacity: 0.9; filter: drop-shadow(0 0 10px var(--gold-dark)); }
+
+        /* Mặt trước (Ngửa) */
+        .card-front { transform: rotateY(180deg); padding: 25px 20px; text-align: center; position: relative; justify-content: space-between; }
+        /* Hiệu ứng shimmer ánh kim chạy chéo */
+        .card-front::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(to right, transparent 0%, rgba(212, 175, 55, 0.2) 50%, transparent 100%);
+            transform: rotate(30deg); animation: shimmerCard 4s infinite linear; pointer-events: none;
+        }
+        @keyframes shimmerCard { 0% { transform: translateX(-100%) rotate(30deg); } 100% { transform: translateX(100%) rotate(30deg); } }
+
+        .card-suit-corner { position: absolute; top: 15px; left: 15px; font-size: 1.8rem; color: var(--gold-light); line-height: 1; }
+        .card-suit-corner.bottom { top: auto; bottom: 15px; right: 15px; left: auto; transform: rotate(180deg); }
+        
+        /* Badge cấp độ */
+        .card-level-badge {
+            padding: 6px 18px; border-radius: 20px; font-size: 0.9rem; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .lvl-daicat { background: linear-gradient(to right, #C62828, #B71C1C); color: var(--gold-light); border: 1px solid var(--gold-light); }
+        .lvl-cat { background: linear-gradient(to right, #2E7D32, #1B5E20); color: white; }
+        .lvl-trung { background: linear-gradient(to right, #F57C00, #E65100); color: white; }
+        .lvl-chuyenvan { background: linear-gradient(to right, #6A1B9A, #4A148C); color: white; border: 1px solid #E1BEE7; }
+
+        .card-main-title { font-size: 2rem; margin: 15px 0 5px; color: var(--gold-light); text-shadow: 0 2px 5px rgba(0,0,0,0.5); line-height: 1.2; }
+        .card-info-block { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; padding: 10px 0; }
+        .card-element { font-size: 1rem; color: #aaa; font-style: italic; margin-bottom: 15px; }
+        .card-meaning { font-size: 1rem; line-height: 1.5; color: #eee; margin-bottom: 15px; }
+        .card-blessing-box { border-top: 2px solid rgba(212,175,55,0.4); padding-top: 15px; width: 100%; }
+        .card-blessing { font-size: 1.15rem; color: var(--gold-light); font-weight: bold; }
+
+        /* Loading Spinner */
+        .loader-container { display: none; flex-direction: column; align-items: center; justify-content: center; height: 420px; }
+        .loader {
+            width: 60px; height: 60px; border: 5px solid rgba(212, 175, 55, 0.2);
+            border-top-color: var(--gold-light); border-radius: 50%; animation: spin 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Library Grid */
+        #library-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px; width: 100%; max-width: 800px; margin: 20px 0;
+            max-height: 55vh; overflow-y: auto; padding: 5px;
+        }
+        .lib-card {
+            background: #222; border: 1px solid var(--gold-dark); border-radius: 8px;
+            padding: 10px; text-align: center; aspect-ratio: 3/4; display: flex; flex-direction: column; justify-content: center;
+        }
+        .lib-card-suit { font-size: 1.2rem; color: var(--gold-light); }
+        .lib-card-name { font-size: 0.8rem; margin-top: 5px; color: #ccc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+        .lib-card-level { font-size: 0.7rem; margin-top: 5px; font-weight: bold; }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(212, 175, 55, 0.1); }
+        ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="particles"></div>
+
+    <div id="screen-home" class="screen active">
+        <h1 class="serif text-gold" style="font-size: 3rem; text-align: center; margin-bottom: 10px;">Quẻ Khai Vận</h1>
+        <p class="subtitle">Chọn bộ quẻ để khởi đầu vận mệnh</p>
+        
+        <div class="btn-group">
+            <button class="btn" onclick="selectMode('standard')">
+                <div style="font-size: 1.2rem;">Rút Quẻ Tiêu Chuẩn</div>
+                <div style="font-size: 0.9rem; opacity: 0.8; text-transform: none;">(Bộ 52 lá đầy đủ)</div>
+            </button>
+            <button class="btn" onclick="selectMode('premium')" style="background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%); color: #3e0000;">
+                <div style="font-size: 1.2rem;">🌟 Rút Quẻ Tinh Hoa 🌟</div>
+                <div style="font-size: 0.9rem; opacity: 0.9; text-transform: none; font-weight: bold;">(Bộ 22 lá Đại Cát & Cát)</div>
+            </button>
+        </div>
+    </div>
+
+    <div id="screen-ritual" class="screen">
+        <h2 class="serif text-gold" style="font-size: 2.2rem; margin-bottom: 10px;" id="ritual-title">Thỉnh Quẻ Đầu Năm</h2>
+        <p class="subtitle" id="ritual-subtitle">Tĩnh tâm và đón nhận thông điệp</p>
+
+        <div class="card-container" style="cursor: default;">
+            <div class="card-inner">
+                <div class="card-face card-back"></div>
+            </div>
+        </div>
+        
+        <button class="btn" onclick="startDrawProcess()" style="max-width: 250px;">Thỉnh Quẻ Ngay</button>
+        <button class="btn btn-outline" onclick="switchScreen('screen-home')" style="max-width: 250px; margin-top: 15px; padding: 12px;">← Chọn Lại Chế Độ</button>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <h2 class="serif text-gold" style="margin-bottom: 10px; font-size: 1.8rem;" id="result-header">Đang kết nối năng lượng...</h2>
+        
+        <div class="loader-container" id="loader-view">
+            <div class="loader"></div>
+            <p style="margin-top: 20px; color: #aaa;">Vui lòng chờ giây lát</p>
+        </div>
+        
+        <div class="card-container" id="result-card-view" style="display: none;" onclick="flipResultCard()">
+            <div class="card-inner" id="result-card-inner">
+                <div class="card-face card-back"></div>
+                <div class="card-face card-front" id="card-front-content"></div>
+            </div>
+        </div>
+
+        <div id="result-actions" style="display: none; margin-top: 25px; text-align: center; width: 100%; max-width: 300px;">
+            <button class="btn" onclick="resetDraw()">Rút Lại Quẻ Này</button>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                 <button class="btn btn-secondary" style="flex: 1;" onclick="switchScreen('screen-library')">Xem Thư Viện</button>
+                 <button class="btn btn-outline" style="flex: 1;" onclick="switchScreen('screen-home')">Đổi Chế Độ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-library" class="screen">
+        <h2 class="serif text-gold" style="font-size: 2rem; margin-bottom: 10px;">Khai Vận Đồ</h2>
+        <p class="subtitle" id="lib-subtitle">Danh sách quẻ</p>
+        <div id="library-grid"></div>
+        <button class="btn btn-outline" onclick="switchScreen('screen-result')" style="margin-top: 20px;">← Quay lại kết quả</button>
+    </div>
+
+    <script>
+        /* ================= 1. INIT & UTILS ================= */
+        // Tạo hiệu ứng bụi vàng bay nền
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for(let i = 0; i < 35; i++) {
+                let div = document.createElement('div'); div.className = 'particle';
+                let size = Math.random() * 3 + 2;
+                div.style.width = size + 'px'; div.style.height = size + 'px';
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                div.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(div);
+            }
+        }
+        createParticles();
+
+        /* ================= 2. DATA GENERATION (THE CORE) ================= */
+        let currentMode = 'standard'; // 'standard' or 'premium'
+        let currentDeck = [];
+        let drawnCard = null;
+        let isFlipping = false;
+
+        const SUIT_INFO = {
+            '♥': { element: 'Thủy', domain: 'Phúc & Nhân duyên' },
+            '♦': { element: 'Thổ', domain: 'Tài lộc' },
+            '♣': { element: 'Mộc', domain: 'Công danh' },
+            '♠': { element: 'Kim', domain: 'Chuyển vận & Trí tuệ' }
+        };
+
+        // --- MODULE 1: Tạo bộ 52 lá chuẩn ---
+        function generateStandardDeck() {
+            const deck = [];
+            const suits = ['♥', '♦', '♣', '♠'];
+            const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+            const daiCatRule = ['9♥', '10♥', 'A♦', '8♦', '9♦', '10♦', 'Q♥', 'K♥', 'Q♦', 'K♦', '8♣', 'Q♣', 'K♣', 'Q♠', 'K♠'];
+            const chuyenVanRule = ['A♠', '8♠', '10♠'];
+
+            suits.forEach(suitSym => {
+                ranks.forEach(rank => {
+                    let id = rank + suitSym;
+                    let level = 'Trung';
+                    let levelClass = 'lvl-trung';
+
+                    if(daiCatRule.includes(id)) { level = 'Đại Cát'; levelClass = 'lvl-daicat'; }
+                    else if(chuyenVanRule.includes(id)) { level = 'Chuyển Vận'; levelClass = 'lvl-chuyenvan'; }
+                    else if ((rank.charCodeAt(0) + suitSym.charCodeAt(0)) % 2 === 0) { level = 'Cát'; levelClass = 'lvl-cat'; }
+                    
+                    // Ý nghĩa chung chung cho bộ chuẩn
+                    let meaning = `Quẻ thuộc hành ${SUIT_INFO[suitSym].element}, chủ về ${SUIT_INFO[suitSym].domain}. `;
+                    if(level === 'Đại Cát') meaning += "Thời vận đang ở đỉnh cao, mọi sự hanh thông rực rỡ.";
+                    else if(level === 'Cát') meaning += "Vận khí tốt lành, có quý nhân phù trợ, thuận lợi phát triển.";
+                    else if(level === 'Chuyển Vận') meaning += "Đây là thời điểm bước ngoặt. Cần sự thay đổi táo bạo để đón vận mới.";
+                    else meaning += "Cần kiên nhẫn, tích lũy nội lực và chờ đợi thời cơ chín muồi.";
+
+                    deck.push({
+                        id: id,
+                        name: `Quẻ ${rank} ${SUIT_INFO[suitSym].domain.split(' ')[0]}`,
+                        level: level,
+                        levelClass: levelClass,
+                        element: SUIT_INFO[suitSym].element,
+                        meaning: meaning,
+                        blessing: level === 'Đại Cát' ? "Vạn Sự Như Ý - Tấn Tài Tấn Lộc" : "Bình An Khang Thái - Cát Tường May Mắn",
+                        suitSym: suitSym
+                    });
+                });
+            });
+            return deck;
+        }
+
+        // --- MODULE 2: Bộ 22 lá Tinh Hoa (Hardcoded Premium) ---
+        const premiumCardsData = [
+            // 6 LÁ ĐẠI CÁT
+            {id:'9♥', name:'Tâm Nguyện Thành Chân', level:'Đại Cát', lvCls:'lvl-daicat', mean:'Những mong cầu sâu sắc trong lòng bạn đang đơm hoa kết trái. Vũ trụ đang hồi đáp mạnh mẽ.', bless:'Sở Cầu Như Ý - Vạn Sự Hanh Thông'},
+            {id:'10♥', name:'Phúc Mãn Gia Đường', level:'Đại Cát', lvCls:'lvl-daicat', mean:'Gia đạo yên ấm, tình cảm thăng hoa. Hạnh phúc tràn đầy là nền tảng cho mọi thành công.', bless:'Gia Hòa Vạn Sự Hưng - Phúc Lộc Đầy Nhà'},
+            {id:'A♦', name:'Khai Lộc Tân Niên', level:'Đại Cát', lvCls:'lvl-daicat', mean:'Cánh cửa tài lộc đang mở rộng ngay đầu năm. Cơ hội kiếm tiền hoặc nhận thưởng lớn xuất hiện.', bless:'Khai Xuân Đắc Lộc - Tiền Vô Như Nước'},
+            {id:'10♦', name:'Phú Quý Mãn Đường', level:'Đại Cát', lvCls:'lvl-daicat', mean:'Thịnh vượng về mặt vật chất đạt đỉnh. Thành quả của sự nỗ lực trước đây được thu hoạch trọn vẹn.', bless:'Vinh Hoa Phú Quý - Tài Lộc Dồi Dào'},
+            {id:'8♣', name:'Bứt Phá Công Danh', level:'Đại Cát', lvCls:'lvl-daicat', mean:'Sự nghiệp thăng tiến vượt bậc như diều gặp gió. Được cấp trên trọng dụng, khẳng định vị thế.', bless:'Công Thành Danh Toại - Thăng Quan Tiến Chức'},
+            {id:'K♠', name:'Thiên Mệnh Tại Ngã', level:'Đại Cát', lvCls:'lvl-daicat', mean:'Trí tuệ sáng suốt giúp bạn làm chủ vận mệnh. Mọi quyết định lớn trong năm nay đều mang lại kết quả phi thường.', bless:'Bản Lĩnh Vững Vàng - Nắm Giữ Càn Khôn'},
+            
+            // 9 LÁ CÁT
+            {id:'A♥', name:'Xuân Phúc Khai Hoa', level:'Cát', lvCls:'lvl-cat', mean:'Khởi đầu mới đầy hứa hẹn trong chuyện tình cảm hoặc các mối quan hệ xã hội. Niềm vui chớm nở.', bless:'Tình Duyên Phơi Phới - Hỷ Sự Lâm Môn'},
+            {id:'6♥', name:'Duyên Lành Hội Tụ', level:'Cát', lvCls:'lvl-cat', mean:'Gặp gỡ được những người bạn, đối tác chân thành. Sự kết nối mang lại may mắn và sự hỗ trợ quý giá.', bless:'Quý Nhân Phù Trợ - Hữu Duyên Tương Ngộ'},
+            {id:'8♦', name:'Lộc Tụ Tứ Phương', level:'Cát', lvCls:'lvl-cat', mean:'Tiền bạc đến từ nhiều nguồn khác nhau. Những khoản đầu tư nhỏ bắt đầu sinh lời ổn định.', bless:'Tài Nguyên Quảng Tiến - Tích Tiểu Thành Đại'},
+            {id:'9♦', name:'Tài Thành Bền Vững', level:'Cát', lvCls:'lvl-cat', mean:'Nền tảng tài chính vững chắc. Không phải lo nghĩ nhiều về tiền bạc, có của ăn của để.', bless:'An Khang Thịnh Vượng - Tài Lộc Vững Bền'},
+            {id:'3♣', name:'Khai Mở Phát Triển', level:'Cát', lvCls:'lvl-cat', mean:'Những dự án, kế hoạch mới trong công việc bắt đầu có tín hiệu khả quan. Hãy mạnh dạn triển khai.', bless:'Khởi Sự Thuận Lợi - Mã Đáo Thành Công'},
+            {id:'6♣', name:'Đắc Thắng Vinh Danh', level:'Cát', lvCls:'lvl-cat', mean:'Nhận được sự công nhận, khen thưởng xứng đáng cho những nỗ lực trong công việc hoặc học tập.', bless:'Kim Bảng Đề Danh - Rạng Rỡ Tổ Tông'},
+            {id:'Q♣', name:'Nữ Chủ Khai Công', level:'Cát', lvCls:'lvl-cat', mean:'Năng lượng nữ tính (sự khéo léo, linh hoạt) mang lại lợi thế lớn trong công việc. Dễ thành công khi dẫn dắt đội nhóm.', bless:'Thông Minh Sắc Sảo - Bản Lĩnh Nữ Nhi'},
+            {id:'4♠', name:'Tĩnh Tâm Tích Phúc', level:'Cát', lvCls:'lvl-cat', mean:'Khoảng thời gian bình yên để nghỉ ngơi, tái tạo năng lượng và tích lũy phước báu cho tương lai.', bless:'Tâm An Vạn Sự An - Bình Yên Hạnh Phúc'},
+            {id:'6♠', name:'Vượt Khó Hanh Thông', level:'Cát', lvCls:'lvl-cat', mean:'Mọi trở ngại trước mắt chỉ là tạm thời. Với trí tuệ và sự kiên trì, bạn sẽ vượt qua tất cả một cách suôn sẻ.', bless:'Tai Qua Nạn Khỏi - Vận Hạn Tiêu Tan'},
+
+            // 7 LÁ TRUNG & CHUYỂN VẬN
+            {id:'A♠', name:'Phá Kén Hóa Long', level:'Chuyển Vận', lvCls:'lvl-chuyenvan', mean:'Thời điểm vàng để lột xác. Một quyết định táo bạo, thay đổi hoàn toàn cách làm cũ sẽ đưa bạn lên tầm cao mới.', bless:'Biến Nguy Thành Cơ - Đổi Vận Ngoạn Mục'},
+            {id:'10♠', name:'Tái Sinh Khai Kỷ', level:'Chuyển Vận', lvCls:'lvl-chuyenvan', mean:'Kết thúc một chu kỳ cũ đã lỗi thời. Hãy dũng cảm buông bỏ để đón nhận những cơ hội mới tốt đẹp hơn đang tới.', bless:'Tống Cựu Nghênh Tân - Vạn Tượng Đổi Mới'},
+            {id:'5♥', name:'Tâm Chuyển Thành Phúc', level:'Trung', lvCls:'lvl-trung', mean:'Cần học cách quản lý cảm xúc. Khi tâm thái tích cực, mọi chuyện xung quanh sẽ tự nhiên chuyển biến tốt đẹp.', bless:'Tâm Tĩnh Trí Sáng - Hòa Khí Sinh Tài'},
+            {id:'2♦', name:'Cân Bằng Tài Vận', level:'Trung', lvCls:'lvl-trung', mean:'Cần thận trọng trong chi tiêu và quản lý tài chính. Giữ thế cân bằng thu chi là chìa khóa lúc này.', bless:'Cẩn Tắc Vô Ưu - Chi Tiêu Hợp Lý'},
+            {id:'7♦', name:'Thận Trọng Sinh Lộc', level:'Trung', lvCls:'lvl-trung', mean:'Chưa phải lúc đầu tư lớn mạo hiểm. Hãy quan sát kỹ lưỡng, sự cẩn trọng sẽ giúp bạn tránh mất mát và sinh lời sau này.', bless:'Nhìn Xa Trông Rộng - Chậm Mà Chắc'},
+            {id:'5♣', name:'Thử Thách Nâng Tầm', level:'Trung', lvCls:'lvl-trung', mean:'Sẽ có chút cạnh tranh hoặc thử thách trong công việc. Xem đây là cơ hội để rèn giũa bản lĩnh và nâng cao năng lực.', bless:'Kiên Tâm Bền Chí - Vượt Qua Thử Thách'},
+            {id:'7♠', name:'Minh Trí Tránh Họa', level:'Trung', lvCls:'lvl-trung', mean:'Dùng trí tuệ và sự tỉnh táo để phân định đúng sai. Tránh xa thị phi, tranh cãi vô bổ để bảo toàn năng lượng.', bless:'Sáng Suốt Tinh Tường - Tránh Xa Thị Phi'}
+        ];
+
+        function generatePremiumDeck() {
+            return premiumCardsData.map(card => ({
+                id: card.id,
+                name: card.name,
+                level: card.level,
+                levelClass: card.lvCls,
+                element: SUIT_INFO[card.id.slice(-1)].element,
+                meaning: card.mean,
+                blessing: card.bless,
+                suitSym: card.id.slice(-1)
+            }));
+        }
+
+        /* ================= 3. APP LOGIC & NAVIGATION ================= */
+        // Chuyển đổi màn hình
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            // Nếu vào màn Library thì render lại grid
+            if(screenId === 'screen-library') {
+                renderLibrary();
+                document.getElementById('lib-subtitle').innerText = currentMode === 'standard' ? 'Bộ Tiêu Chuẩn (52 lá)' : 'Bộ Tinh Hoa (22 lá)';
+            }
+        }
+
+        // Chọn chế độ (Màn 1 -> Màn 2)
+        function selectMode(mode) {
+            currentMode = mode;
+            currentDeck = (mode === 'standard') ? generateStandardDeck() : generatePremiumDeck();
+            // Cập nhật text cho màn Ritual
+            document.getElementById('ritual-title').innerText = (mode === 'standard') ? 'Thỉnh Quẻ Tiêu Chuẩn' : 'Thỉnh Quẻ Tinh Hoa';
+            document.getElementById('ritual-subtitle').innerText = (mode === 'standard') ? '52 cơ hội vận mệnh' : '22 tinh hoa hội tụ';
+            switchScreen('screen-ritual');
+        }
+
+        // Bắt đầu quy trình rút (Màn 2 -> Màn 3 Loading)
+        function startDrawProcess() {
+            switchScreen('screen-result');
+            // Reset trạng thái màn kết quả
+            document.getElementById('result-header').innerText = "Đang kết nối năng lượng...";
+            document.getElementById('loader-view').style.display = 'flex';
+            document.getElementById('result-card-view').style.display = 'none';
+            document.getElementById('result-actions').style.display = 'none';
+            document.getElementById('result-card-view').classList.remove('flipped');
+            isFlipping = false;
+
+            // --- THUẬT TOÁN RANDOM RÚT BÀI ---
+            const randomIndex = Math.floor(Math.random() * currentDeck.length);
+            drawnCard = currentDeck[randomIndex];
+
+            // Chuẩn bị nội dung mặt trước lá bài (ẩn trong DOM)
+            const cardFrontHTML = `
+                <div class="card-suit-corner">${drawnCard.id}</div>
+                <div class="card-level-badge ${drawnCard.levelClass}">${drawnCard.level}</div>
+                <div class="card-info-block">
+                    <h3 class="serif card-main-title">${drawnCard.name}</h3>
+                    <div class="card-element">Ngũ hành: ${drawnCard.element}</div>
+                    <p class="card-meaning">${drawnCard.meaning}</p>
+                </div>
+                <div class="card-blessing-box">
+                    <div class="serif card-blessing">${drawnCard.blessing}</div>
+                </div>
+                <div class="card-suit-corner bottom">${drawnCard.id}</div>
+            `;
+            document.getElementById('card-front-content').innerHTML = cardFrontHTML;
+
+            // Giả lập loading 2 giây
+            setTimeout(() => {
+                document.getElementById('loader-view').style.display = 'none';
+                document.getElementById('result-header').innerText = "Chạm vào lá bài để mở quẻ";
+                document.getElementById('result-card-view').style.display = 'block';
+            }, 2000);
+        }
+
+        // Lật bài xem kết quả (Màn 3)
+        function flipResultCard() {
+            if(isFlipping) return;
+            isFlipping = true;
+            
+            document.getElementById('result-card-view').classList.add('flipped');
+            document.getElementById('result-header').innerText = "Quẻ vận mệnh của bạn";
+            
+            // Hiện nút bấm sau khi lật xong
+            setTimeout(() => {
+                document.getElementById('result-actions').style.display = 'block';
+            }, 800);
+        }
+
+        // Rút lại (Màn 3 -> Màn 2)
+        function resetDraw() {
+            switchScreen('screen-ritual');
+        }
+
+        /* ================= 4. LIBRARY RENDERER ================= */
+        function renderLibrary() {
+            const grid = document.getElementById('library-grid');
+            grid.innerHTML = '';
+
+            currentDeck.forEach(card => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'lib-card';
+                
+                let colorMap = {
+                    'Đại Cát': '#C62828',
+                    'Cát': '#2E7D32',
+                    'Trung': '#E65100',
+                    'Chuyển Vận': '#6A1B9A'
+                };
+
+                cardDiv.innerHTML = `
+                    <div class="lib-card-suit" style="color: ${colorMap[card.level] || '#aaa'}">${card.id}</div>
+                    <div class="lib-card-name">${card.name}</div>
+                    <div class="lib-card-level" style="color: ${colorMap[card.level]}">${card.level}</div>
+                `;
+                // Click vào card nhỏ trong thư viện để xem chi tiết (Optional alert)
+                cardDiv.onclick = () => {
+                   alert(`【${card.name}】\nCấp độ: ${card.level}\n\nÝ nghĩa: ${card.meaning}\n\nChúc: ${card.blessing}`);
+                }
+                grid.appendChild(cardDiv);
+            });
+        }
+    </script>
+</body>
+</html>
